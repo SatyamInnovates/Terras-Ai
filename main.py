@@ -1,12 +1,22 @@
-from fastapi import FastAPI , HTTPException
+from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 import os
 import requests
 from dotenv import load_dotenv
 from pydantic import BaseModel
+from fastapi.staticfiles import StaticFiles
 
 load_dotenv()
 app = FastAPI()
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://127.0.0.1:5500", "http://localhost:5500"],
+    allow_methods=["POST"],
+    allow_headers=["*"],
+)
 
+
+app.mount("/frontend", StaticFiles(directory="frontend"))
 
 api_key = os.getenv("GROQ_API_KEY")
 
@@ -40,3 +50,5 @@ def send_request(body: Parser):
     ai_response = response.json()["choices"][0]["message"]["content"]
 
     return {"reply":ai_response}
+
+app.mount("/",StaticFiles(directory="frontend",html=True))
