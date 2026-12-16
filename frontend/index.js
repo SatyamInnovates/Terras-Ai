@@ -32,6 +32,7 @@ form.addEventListener("submit", async (event) => {
         const data = await res.json();
         if (!res.ok) throw new Error(data.detail || "Something went wrong");
         addMessage(data.reply, "assistant");
+        
     } catch (error) {
         addMessage(`Error: ${error.message}`, "error");
     } finally {
