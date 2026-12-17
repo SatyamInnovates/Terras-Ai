@@ -1,3 +1,6 @@
+const chathistory = []
+
+
 const form = document.getElementById("chat-form");
 const input = document.getElementById("msg");
 const messages = document.getElementById("messages");
@@ -22,16 +25,21 @@ form.addEventListener("submit", async (event) => {
     sendButton.disabled = true;
     sendButton.textContent = "...";
 
+
+
     try {
-        const res = await fetch("http://127.0.0.1:8000/chat", {
+        const res = await fetch("/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ user_question: question })
+            body: JSON.stringify({ user_question: question , history:chathistory})
         });
 
         const data = await res.json();
         if (!res.ok) throw new Error(data.detail || "Something went wrong");
         addMessage(data.reply, "assistant");
+
+        chathistory.push({ role: "user", content: question });
+        chathistory.push({ role: "assistant", content: data.reply });
         
     } catch (error) {
         addMessage(`Error: ${error.message}`, "error");

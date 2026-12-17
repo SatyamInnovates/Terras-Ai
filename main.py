@@ -23,6 +23,7 @@ api_key = os.getenv("GROQ_API_KEY")
 
 class Parser(BaseModel):
     user_question : str 
+    history : list
 
 
 @app.post("/chat")
@@ -32,10 +33,22 @@ def send_request(body: Parser):
         "Authorization": f"Bearer {api_key}",
         "Content-Type": "application/json", 
     } 
+    allowed = {"user", "assistant"}
+    clean = [
+        m for m in body.history
+        if isinstance(m, dict)
+        and m.get("role") in allowed
+        and isinstance(m.get("content"), str)
+    ]
+
+    
+    recent = clean[-20:]
+    messages = recent + [{"role": "user", "content": body.user_question}]
     payload = {
         "model":"openai/gpt-oss-120b",
-        "messages": [{"role":"user","content":body.user_question}]
+        "messages": messages
     }
+
     try:
         response = requests.post(url,headers=headers,json=payload,timeout=15)
     except Exception as e:
