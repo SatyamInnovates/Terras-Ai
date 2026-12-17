@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 import os
 import requests
 from dotenv import load_dotenv
-from pydantic import BaseModel
+from pydantic import BaseModel,Field
 from fastapi.staticfiles import StaticFiles
 
 load_dotenv()
@@ -22,7 +22,7 @@ api_key = os.getenv("GROQ_API_KEY")
 
 
 class Parser(BaseModel):
-    user_question : str 
+    user_question : str = Field(max_length=500)
     history : list
 
 
@@ -41,12 +41,13 @@ def send_request(body: Parser):
         and isinstance(m.get("content"), str)
     ]
 
-    
+
     recent = clean[-20:]
     messages = recent + [{"role": "user", "content": body.user_question}]
     payload = {
         "model":"openai/gpt-oss-120b",
-        "messages": messages
+        "messages": messages,
+        "max_tokens":2000
     }
 
     try:

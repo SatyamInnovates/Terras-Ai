@@ -27,6 +27,7 @@ form.addEventListener("submit", async (event) => {
 
 
 
+
     try {
         const res = await fetch("/chat", {
         method: "POST",
@@ -36,7 +37,28 @@ form.addEventListener("submit", async (event) => {
 
         const data = await res.json();
         if (!res.ok) throw new Error(data.detail || "Something went wrong");
-        addMessage(data.reply, "assistant");
+        typeMessage(data.reply, "assistant");
+
+        function typeMessage(text,role){
+            const message = document.createElement("div");
+            message.className = `message ${role}`;
+            messages.appendChild(message);
+
+            
+
+            let index = 0;
+
+            function type(){
+                if (index < text.length){
+                    message.textContent += text[index];
+                    index++;
+                    messages.scrollTop = messages.scrollHeight;
+
+                    setTimeout(type,15)
+                }
+            }
+            type()
+        }
 
         chathistory.push({ role: "user", content: question });
         chathistory.push({ role: "assistant", content: data.reply });
