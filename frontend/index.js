@@ -151,6 +151,7 @@ form.addEventListener("submit", async (event) => {
             throw new Error(`${res.status}: ${detail}`);
         }
         addMessage(data.reply, "assistant");
+        await loadChats();
     } catch (error) {
         addMessage(`Error: ${error.message}`, "error");
     } finally {

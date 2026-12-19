@@ -5,7 +5,7 @@ import requests
 from dotenv import load_dotenv
 from pydantic import BaseModel,Field
 from fastapi.staticfiles import StaticFiles
-from db import create_chat, list_chats, get_messages, add_message, delete_chat,chat_exists
+from db import create_chat, list_chats, get_messages, add_message, delete_chat,chat_exists,update_chat_title
 
 load_dotenv()
 app = FastAPI()
@@ -50,6 +50,7 @@ class Parser(BaseModel):
     chat_id : int
 
 
+
 @app.post("/chat")
 def send_request(body: Parser):
     if not chat_exists(body.chat_id):
@@ -84,6 +85,8 @@ def send_request(body: Parser):
     ai_response = response.json()["choices"][0]["message"]["content"]
     add_message(body.chat_id,"user",body.user_question)
     add_message(body.chat_id,"assistant",ai_response)
+    if not messages_list:
+        update_chat_title(body.chat_id,body.user_question[:30])  
     return {"reply":ai_response}
 
 app.mount("/",StaticFiles(directory="frontend",html=True))

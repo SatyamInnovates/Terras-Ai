@@ -61,3 +61,11 @@ def chat_exists(chat_id):
             (chat_id,)
         ).fetchone()
     return row is not None
+
+
+def update_chat_title(chat_id,title):
+    with get_db() as conn:
+        conn.execute(
+            "UPDATE chats SET title = %s WHERE id = %s",
+            (title,chat_id),
+        )
