@@ -1,12 +1,15 @@
 import os, psycopg
 from psycopg.rows import dict_row
 from dotenv import load_dotenv
+from psycopg_pool import ConnectionPool
 
 load_dotenv()
 
+pool = ConnectionPool(os.getenv("DATABASE_URL"),kwargs={"row_factory":dict_row})
+
 
 def get_db():
-    return psycopg.connect(os.getenv("DATABASE_URL"), row_factory=dict_row)
+    return pool.connection()
 
 
 def create_chat(title):

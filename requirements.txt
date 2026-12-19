@@ -4,4 +4,4 @@ groq
 requests
 python-dotenv
 psycopg[binary]
-
+psycopg[pool]

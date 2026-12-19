@@ -220,3 +220,122 @@ h1 {
     border-bottom: 1px solid #cfc09a;
 }
 
+.chat-app {
+    width: min(100%, 900px);
+    flex-direction: row;
+}
+
+.chat-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+#sidebar {
+    width: 240px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px;
+    overflow-y: auto;
+    background: var(--sand-deep);
+    border-right: 1px solid #cfc09a;
+}
+
+#new-chat {
+    padding: 11px;
+    border: 0;
+    border-radius: 10px;
+    color: var(--sand-deep);
+    background: var(--forest);
+    cursor: pointer;
+    font-weight: bold;
+}
+
+#chat-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+#chat-list li {
+    padding: 10px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+#chat-list li:hover {
+    background: rgb(45 90 61 / 12%);
+}
+
+#chat-list li.active {
+    color: var(--sand-deep);
+    background: var(--forest);
+}
+#chat-list li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+#chat-list li span{
+    overflow: hidden;
+    text-decoration: ellipsis;
+    white-space: nowrap;
+}
+
+.delete-btn {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+    border: 0;
+    border-radius: 3px;
+    background: #c0392b;
+    cursor: pointer;
+    opacity: 0.55;
+}
+
+#chat-list li:hover .delete-btn {
+    opacity: 1;
+}
+
+.delete-btn:hover {
+    background: #962d22;
+}
+
+#delete-box {
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    z-index: 2;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    padding: 12px;
+    border-radius: 8px;
+    background: var(--beige);
+    box-shadow: 0 4px 20px rgb(0 0 0 / 25%);
+    transform: translate(-50%, -50%);
+}
+
+#delete-box[hidden] {
+    display: none;
+}
+
+#delete-box button {
+    border: 0;
+    border-radius: 5px;
+    padding: 5px 9px;
+    cursor: pointer;
+}
+
+#delete-yes {
+    color: white;
+    background: #c0392b;
+}

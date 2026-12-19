@@ -14,7 +14,7 @@ app = FastAPI()
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://127.0.0.1:5500", "http://localhost:5500"],
-    allow_methods=["POST"],
+    allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
     allow_headers=["*"],
 )
 
@@ -83,6 +83,7 @@ def send_request(body: Parser):
 
     ai_response = response.json()["choices"][0]["message"]["content"]
     add_message(body.chat_id,"user",body.user_question)
+    add_message(body.chat_id,"assistant",ai_response)
     return {"reply":ai_response}
 
 app.mount("/",StaticFiles(directory="frontend",html=True))
