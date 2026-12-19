@@ -26,8 +26,6 @@ form.addEventListener("submit", async (event) => {
     sendButton.textContent = "...";
 
 
-
-
     try {
         const res = await fetch("/chat", {
         method: "POST",
@@ -44,7 +42,7 @@ form.addEventListener("submit", async (event) => {
             message.className = `message ${role}`;
             messages.appendChild(message);
 
-            
+
 
             let index = 0;
 

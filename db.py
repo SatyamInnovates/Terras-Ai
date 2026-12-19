@@ -1,0 +1,60 @@
+import os, psycopg
+from psycopg.rows import dict_row
+from dotenv import load_dotenv
+
+load_dotenv()
+
+
+def get_db():
+    return psycopg.connect(os.getenv("DATABASE_URL"), row_factory=dict_row)
+
+
+def create_chat(title):
+    with get_db() as conn:
+        row = conn.execute(
+            "INSERT INTO chats (title) VALUES (%s) RETURNING id",
+            (title,),
+        ).fetchone()
+        return row["id"]
+
+
+def list_chats():
+    with get_db() as conn:
+        return conn.execute(
+            "SELECT id, title, created_at FROM chats ORDER BY id DESC"
+        ).fetchall()
+
+
+def add_message(chat_id, role, content):
+    with get_db() as conn:
+        conn.execute(
+            "INSERT INTO messages (chat_id, role, content) VALUES (%s, %s, %s)",
+            (chat_id, role, content),
+        )
+
+
+def get_messages(chat_id, limit):
+    with get_db() as conn:
+        rows = conn.execute(
+            "SELECT role, content FROM messages WHERE chat_id = %s ORDER BY id DESC LIMIT %s",
+            (chat_id, limit),
+        ).fetchall()
+    return rows[::-1]
+
+
+def delete_chat(chat_id):
+    with get_db() as conn:
+        conn.execute(
+            "DELETE FROM chats WHERE id = %s",
+            (chat_id,),
+        )
+    return {"deleted": chat_id}
+
+def chat_exists(chat_id):
+
+    with get_db() as conn:
+        row = conn.execute(
+            "SELECT 1 FROM chats WHERE id = %s",
+            (chat_id,)
+        ).fetchone()
+    return row is not None

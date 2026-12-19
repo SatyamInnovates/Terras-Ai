@@ -5,15 +5,39 @@ import requests
 from dotenv import load_dotenv
 from pydantic import BaseModel,Field
 from fastapi.staticfiles import StaticFiles
+from db import create_chat, list_chats, get_messages, add_message, delete_chat,chat_exists
 
 load_dotenv()
 app = FastAPI()
+
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://127.0.0.1:5500", "http://localhost:5500"],
     allow_methods=["POST"],
     allow_headers=["*"],
 )
+
+
+@app.post("/chats")
+def new_chat():
+    chat_id = create_chat("New Chat")
+    return {"id":chat_id}
+
+
+@app.get("/chats")
+def get_chats():
+    return list_chats()
+
+@app.get("/chats/{chat_id}/messages")
+def get_messages_from_chat(chat_id:int,limit:int = 20):
+    return get_messages(chat_id,limit)
+
+
+@app.delete("/chats/{chat_id}")
+def remove_chat(chat_id:int):
+    return delete_chat(chat_id)
+
 
 
 app.mount("/frontend", StaticFiles(directory="frontend"))
@@ -23,27 +47,23 @@ api_key = os.getenv("GROQ_API_KEY")
 
 class Parser(BaseModel):
     user_question : str = Field(max_length=500)
-    history : list
+    chat_id : int
 
 
 @app.post("/chat")
 def send_request(body: Parser):
+    if not chat_exists(body.chat_id):
+        raise HTTPException(status_code=404,detail="Chat not found")
+
+    messages_list = get_messages(body.chat_id,20)
+
     url = "https://api.groq.com/openai/v1/chat/completions"
     headers = {
         "Authorization": f"Bearer {api_key}",
         "Content-Type": "application/json", 
     } 
-    allowed = {"user", "assistant"}
-    clean = [
-        m for m in body.history
-        if isinstance(m, dict)
-        and m.get("role") in allowed
-        and isinstance(m.get("content"), str)
-    ]
-
-
-    recent = clean[-20:]
-    messages = recent + [{"role": "user", "content": body.user_question}]
+    
+    messages = messages_list + [{"role": "user", "content": body.user_question}]
     payload = {
         "model":"openai/gpt-oss-120b",
         "messages": messages,
@@ -51,18 +71,18 @@ def send_request(body: Parser):
     }
 
     try:
-        response = requests.post(url,headers=headers,json=payload,timeout=15)
+        response = requests.post(url,headers=headers,json=payload,timeout=30)
     except Exception as e:
         print(f"API Error : {e}")
         raise HTTPException(status_code=502,detail="Can't reach AI")
     
-
     if response.status_code != 200:
         print(response.text)
         raise HTTPException(502,"AI refused")
 
-    ai_response = response.json()["choices"][0]["message"]["content"]
 
+    ai_response = response.json()["choices"][0]["message"]["content"]
+    add_message(body.chat_id,"user",body.user_question)
     return {"reply":ai_response}
 
 app.mount("/",StaticFiles(directory="frontend",html=True))
