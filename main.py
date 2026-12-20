@@ -5,7 +5,7 @@ import requests
 from dotenv import load_dotenv
 from pydantic import BaseModel,Field
 from fastapi.staticfiles import StaticFiles
-from db import create_chat, list_chats, get_messages, add_message, delete_chat,chat_exists,update_chat_title
+from db import create_chat, list_chats, get_messages, add_message, delete_chat,chat_exists,update_chat_title,add_memory,update_memory,delete_memory,list_memories
 
 load_dotenv()
 app = FastAPI()
@@ -38,6 +38,30 @@ def get_messages_from_chat(chat_id:int,limit:int = 20):
 def remove_chat(chat_id:int):
     return delete_chat(chat_id)
 
+class MemoryIn(BaseModel):
+    content: str = Field(min_length=1,max_length=300)
+
+
+@app.post("/memories")
+def new_memory(body:MemoryIn):
+    return {"id":add_memory(body.content)}
+
+
+
+@app.get("/memories")
+def get_memories():
+    return list_memories()
+
+
+@app.put("/memories/{memory_id}")
+def put_memory(memory_id:int,body : MemoryIn):
+    return update_memory(memory_id,body.content)
+
+
+@app.delete("/memories/{memory_id}")
+def remove_memory(memory_id:int):
+    return delete_memory(memory_id)
+
 
 
 app.mount("/frontend", StaticFiles(directory="frontend"))
@@ -50,43 +74,55 @@ class Parser(BaseModel):
     chat_id : int
 
 
-
 @app.post("/chat")
 def send_request(body: Parser):
     if not chat_exists(body.chat_id):
-        raise HTTPException(status_code=404,detail="Chat not found")
+        raise HTTPException(status_code=404, detail="Chat not found")
 
-    messages_list = get_messages(body.chat_id,20)
+    messages_list = get_messages(body.chat_id, 20)
+    memories = list_memories()
 
     url = "https://api.groq.com/openai/v1/chat/completions"
     headers = {
         "Authorization": f"Bearer {api_key}",
-        "Content-Type": "application/json", 
-    } 
-    
-    messages = messages_list + [{"role": "user", "content": body.user_question}]
+        "Content-Type": "application/json",
+    }
+
+    messages = []
+    if memories:
+        facts = "; ".join(m["content"] for m in memories[-50:])
+        messages.append({
+            "role": "system",
+            "content": f"Facts the user asked you to remember: {facts}",
+        })
+    messages += messages_list
+    messages.append({"role": "user", "content": body.user_question})
+
     payload = {
-        "model":"openai/gpt-oss-120b",
+        "model": "openai/gpt-oss-120b",
         "messages": messages,
-        "max_tokens":2000
+        "max_tokens": 2000,
     }
 
     try:
-        response = requests.post(url,headers=headers,json=payload,timeout=30)
+        response = requests.post(url, headers=headers, json=payload, timeout=30)
     except Exception as e:
         print(f"API Error : {e}")
-        raise HTTPException(status_code=502,detail="Can't reach AI")
-    
+        raise HTTPException(status_code=502, detail="Can't reach AI")
+
     if response.status_code != 200:
         print(response.text)
-        raise HTTPException(502,"AI refused")
-
+        raise HTTPException(502, "AI refused")
 
     ai_response = response.json()["choices"][0]["message"]["content"]
-    add_message(body.chat_id,"user",body.user_question)
-    add_message(body.chat_id,"assistant",ai_response)
+    add_message(body.chat_id, "user", body.user_question)
+    add_message(body.chat_id, "assistant", ai_response)
     if not messages_list:
-        update_chat_title(body.chat_id,body.user_question[:30])  
-    return {"reply":ai_response}
+        update_chat_title(body.chat_id, body.user_question[:30])
+    return {"reply": ai_response}
 
-app.mount("/",StaticFiles(directory="frontend",html=True))
+
+
+app.mount("/", StaticFiles(directory="frontend", html=True))
+
+

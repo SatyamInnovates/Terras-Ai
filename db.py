@@ -69,3 +69,40 @@ def update_chat_title(chat_id,title):
             "UPDATE chats SET title = %s WHERE id = %s",
             (title,chat_id),
         )
+
+def list_memories():
+    with get_db() as conn:
+        return conn.execute(
+            "SELECT id, content FROM memories ORDER BY id"
+        ).fetchall()
+    
+
+
+def add_memory(content):
+    with get_db() as conn:
+        row = conn.execute(
+            "INSERT INTO memories (content) VALUES (%s) RETURNING id",
+            (content,),
+
+        ).fetchone()
+
+        return row["id"] 
+
+
+def update_memory(memory_id,content):
+    with get_db() as conn:
+        conn.execute(
+            "UPDATE memories SET content = %s WHERE id = %s",
+            (content,memory_id,),
+        )
+        
+
+
+
+def delete_memory(memory_id):
+    with get_db() as conn:
+        conn.execute(
+            "DELETE FROM memories WHERE id = %s",
+            (memory_id,),
+        )
+    return {"deleted": memory_id}

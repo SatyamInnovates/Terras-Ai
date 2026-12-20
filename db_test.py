@@ -1,11 +1,15 @@
-# from db import *
+from db import add_memory, list_memories, update_memory, delete_memory, list_chats
 
-# cid = create_chat("Test")
-# add_message(cid, "user", "hello")
-# add_message(cid, "assistant", "hi!")
-# print(get_messages(cid, 20))
-# print(delete_chat(cid))
+chats_before = len(list_chats())
 
-from db import chat_exists
-print(chat_exists(3))      
-print(chat_exists(999))
+mid = add_memory("My name is Satyam")
+print("after add:", list_memories())
+
+update_memory(mid, "My name is Satyam Kumar")
+print("after update:", list_memories())
+
+delete_memory(mid)
+print("after delete:", list_memories())
+
+chats_after = len(list_chats())
+print("chats untouched:", chats_before == chats_after)

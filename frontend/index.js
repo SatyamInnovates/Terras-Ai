@@ -111,6 +111,7 @@ newChatButton.onclick = async () => {
         if (!res.ok || !data.id) {
             throw new Error(data.detail || `Unable to create chat (${res.status})`);
         }
+        currentChatId = data.id;
         await loadChats();
         await selectChat(data.id)
     } catch (error) {
