@@ -12,6 +12,8 @@
         <aside id="sidebar">
             <button id="new-chat">+ New Chat</button>
             <ul id="chat-list"></ul>
+            
+            <button id="open-memories" type="button">Memories</button>
         </aside>
         <div class="chat-main">
             <header class="chat-header">
@@ -35,6 +37,18 @@
         <button id="delete-yes">Yes</button>
         <button id="delete-no">No</button>
     </div>
+    <dialog id="memory-dialog">
+        <div class="dialog-head">
+            <h3>Memories</h3>
+            <button id="close-memories" type="button">Close</button>
+        </div>
+        <form id="memory-form">
+            <input id="memory-input" maxlength="300" placeholder="Remember this.." autocomplete="off">
+            <button type="submit">save</button>
+        </form>
+        <ul id="memory-list"></ul>
+    </dialog>
+
     <script src="index.js"></script>
 </body>
 </html>

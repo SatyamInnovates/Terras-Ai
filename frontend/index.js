@@ -7,6 +7,9 @@ const newChatButton = document.getElementById("new-chat");
 const deleteBox = document.getElementById("delete-box");
 const deleteYes = document.getElementById("delete-yes");
 const deleteNo = document.getElementById("delete-no");
+const memoryForm = document.getElementById("memory-form");
+const memoryInput = document.getElementById("memory-input");
+const memoryList = document.getElementById("memory-list");
 
 let currentChatId = null;
 let deleteId = null;
@@ -54,9 +57,80 @@ async function loadChats() {
     return chats;
 }
 
+async function loadMemories() {
+    const res = await apiFetch("/memories");
+    if (!res.ok) throw new Error(`Unable to load memories (${res.status})`);
+    const memories = await res.json();
+    memoryList.textContent = "";
+    memories.forEach((memory) => {
+        const li = document.createElement("li");
+        const text = document.createElement("span");
+        text.textContent = memory.content;
+        text.onclick = () => editMemory(memory, li, text);
+
+        const del = document.createElement("button");
+        del.className = "delete-btn";
+        del.type = "button";
+        del.setAttribute("aria-label", "Delete Memory");
+        del.onclick = async () => {
+            try {
+                const res = await apiFetch(`/memories/${memory.id}`, { method: "DELETE" });
+                if (!res.ok) throw new Error(`Unable to delete memory (${res.status})`);
+                await loadMemories();
+            } catch (error) {
+                addMessage(`Error: ${error.message}`, "error");
+            }
+        };
+
+        li.appendChild(text);
+        li.appendChild(del);
+        memoryList.appendChild(li);
+    });
+}
+
+
+
+function editMemory(memory, li, text) {
+    if (li.querySelector("input")) return;
+    const editInput = document.createElement("input");
+    editInput.value = text.textContent;
+    editInput.maxLength = 300;
+    editInput.setAttribute("aria-label", "Edit memory");
+    li.replaceChild(editInput, text);
+    editInput.focus();
+    editInput.select();
+
+    const cancel = () => li.replaceChild(text, editInput);
+    const save = async () => {
+        const content = editInput.value.trim();
+        if (!content) {
+            addMessage("Error: Memory cannot be empty", "error");
+            editInput.focus();
+            return;
+        }
+        try {
+            const res = await apiFetch(`/memories/${memory.id}`, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ content })
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.detail || `Unable to update memory (${res.status})`);
+            await loadMemories();
+        } catch (error) {
+            addMessage(`Error: ${error.message}`, "error");
+        }
+    };
+
+    editInput.onkeydown = (event) => {
+        if (event.key === "Enter") save();
+        if (event.key === "Escape") cancel();
+    };
+}
+
 function markActive(id){
     document.querySelectorAll("#chat-list li").forEach((li) => {
-        li.classList.toggle("actve",Number(li.dataset.id) === id);
+        li.classList.toggle("active",Number(li.dataset.id) === id);
         })
     }
 
@@ -152,6 +226,7 @@ form.addEventListener("submit", async (event) => {
             throw new Error(`${res.status}: ${detail}`);
         }
         addMessage(data.reply, "assistant");
+        await loadMemories()
         await loadChats();
     } catch (error) {
         addMessage(`Error: ${error.message}`, "error");
@@ -163,15 +238,49 @@ form.addEventListener("submit", async (event) => {
     }
 });
 
-async function init() {
-    const chats = await loadChats();
-    const saved = Number(localStorage.getItem("lastChat"));
-    const found = chats.find((c) => c.id === saved);
-    if (found) {
-        await selectChat(found.id);
-    } else if (chats.length) {
-        await selectChat(chats[0].id);
+memoryForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const content = memoryInput.value.trim();
+    if (!content) {
+        addMessage("Error: Memory cannot be empty", "error");
+        return;
     }
-}
+
+    try {
+        const res = await apiFetch("/memories", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ content })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || `Unable to save memory (${res.status})`);
+        memoryInput.value = "";
+        await loadMemories();
+    } catch (error) {
+        addMessage(`Error: ${error.message}`, "error");
+    }
+});
+
+async function init() {
+    try {
+        await loadMemories();
+        const chats = await loadChats();
+        const saved = Number(localStorage.getItem("lastChat"));
+        const found = chats.find((c) => c.id === saved);
+        if (found) {
+            await selectChat(found.id);
+        } else if (chats.length) {
+            await selectChat(chats[0].id);
+        }
+    } catch (error) {
+        addMessage(`Error: ${error.message}`, "error");
+}}
+
+const memoryDialog = document.getElementById("memory-dialog");
+document.getElementById("open-memories").onclick = () => memoryDialog.showModal();
+document.getElementById("close-memories").onclick = () => memoryDialog.close();
+memoryDialog.addEventListener("click", (event) => {
+    if (event.target === memoryDialog) memoryDialog.close();
+});
 
 init();

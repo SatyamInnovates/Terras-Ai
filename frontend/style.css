@@ -277,6 +277,90 @@ h1 {
     color: var(--sand-deep);
     background: var(--forest);
 }
+
+#sidebar h3 {
+    margin: 10px 0 0;
+    color: var(--forest-dark);
+    font-size: 16px;
+}
+
+#memory-form {
+    display: flex;
+    gap: 6px;
+}
+
+#memory-input {
+    min-width: 0;
+    flex: 1;
+    padding: 8px 9px;
+    color: var(--ink);
+    background: var(--beige);
+    border: 1px solid var(--sand-deep);
+    border-radius: 7px;
+    outline: none;
+}
+
+#memory-input:focus {
+    border-color: var(--forest);
+    box-shadow: 0 0 0 3px rgb(54 117 76 / 18%);
+}
+
+#memory-form button {
+    padding: 0 10px;
+    border: 0;
+    border-radius: 7px;
+    color: var(--beige);
+    background: var(--forest);
+    cursor: pointer;
+    font-weight: bold;
+}
+
+#memory-form button:hover {
+    background: var(--forest-dark);
+}
+
+#memory-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+#memory-list li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 9px;
+    border-radius: 8px;
+    background: rgb(245 239 224 / 55%);
+}
+
+#memory-list li span,
+#memory-list li input {
+    min-width: 0;
+    flex: 1;
+    overflow-wrap: anywhere;
+}
+
+#memory-list li span {
+    cursor: text;
+}
+
+#memory-list li input {
+    padding: 4px 5px;
+    color: var(--ink);
+    background: var(--beige);
+    border: 1px solid var(--forest);
+    border-radius: 5px;
+    outline: none;
+}
+
+#memory-list .delete-btn {
+    opacity: 0.75;
+}
+
 #chat-list li {
     display: flex;
     align-items: center;
@@ -338,4 +422,116 @@ h1 {
 #delete-yes {
     color: white;
     background: #c0392b;
+}
+
+
+
+
+body {
+    display: block;
+    min-height: 100vh;
+    padding: 0;
+}
+
+
+#heading1 {
+    display: none;
+}
+
+
+.chat-app {
+    width: 100%;
+    height: 100vh;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.chat-header {
+    padding: 14px 24px;
+}
+
+.messages {
+    padding: 24px max(20px,calc((100% - 760px) / 2));
+}
+
+.chat-form {
+    padding: 14px max(20px,calc((100% - 760px) / 2));
+}
+
+.chat-form input {
+    padding: 14px 16px;
+    border-radius: 14px;
+}
+
+
+.assistant {
+    background: transparent;
+    border: 0;
+    padding-left: 0;
+    max-width: 100%;
+}
+
+
+
+#open-memories {
+    margin-top: auto;
+    padding: 11px;
+    border: 0;
+    border-radius: 10px;
+    color: var(--forest-dark);
+    background: rgb(45 90 61 / 12%);
+    cursor: pointer;
+    font-weight: bold;
+}
+
+
+
+
+#open-memories:hover {
+    background: rgb(45 90 61 / 22%);
+}
+
+
+#memory-dialog {
+    width: min(92vw, 420px);
+    padding: 18px;
+    border: 0;
+    border-radius: 16px;
+    color: var(--ink);
+    background: var(--beige);
+    box-shadow: 0 20px 60px rgb(0 0 0 / 35%);
+}
+
+#memory-dialog::backdrop {
+    background: rgb(0 0 0 / 45%);
+}
+
+.dialog-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+}
+
+.dialog-head h3 {
+    margin: 0;
+}
+
+
+.dialog-head button {
+    padding: 6px 12px;
+    border: 0;
+    border-radius: 8px;
+    color: var(--sand-deep);
+    background: var(--forest);
+    cursor: pointer;
+    font-weight: bold;
+}
+
+
+
+#memory-list {
+    max-height: 50vh;
+    overflow-y: auto;
+    margin-top: 12px;
 }

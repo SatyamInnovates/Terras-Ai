@@ -5,7 +5,8 @@ import requests
 from dotenv import load_dotenv
 from pydantic import BaseModel,Field
 from fastapi.staticfiles import StaticFiles
-from db import create_chat, list_chats, get_messages, add_message, delete_chat,chat_exists,update_chat_title,add_memory,update_memory,delete_memory,list_memories
+from db import create_chat, list_chats, get_messages, add_message, delete_chat,chat_exists,update_chat_title,add_memory,update_memory,delete_memory,list_memories,count_today_questions
+
 
 load_dotenv()
 app = FastAPI()
@@ -67,7 +68,7 @@ def remove_memory(memory_id:int):
 app.mount("/frontend", StaticFiles(directory="frontend"))
 
 api_key = os.getenv("GROQ_API_KEY")
-
+DAILY_LIMIT = 20
 
 class Parser(BaseModel):
     user_question : str = Field(max_length=500)
@@ -80,24 +81,50 @@ def send_request(body: Parser):
         raise HTTPException(status_code=404, detail="Chat not found")
 
     messages_list = get_messages(body.chat_id, 20)
+    if body.user_question.lower().startswith("remember:"):
+        content = body.user_question[9:].strip()
+        if not content:
+            raise HTTPException(status_code=400,detail="Nothing to remeber")
+        if len(content) > 300:
+            raise HTTPException(status_code=400,detail="Memory too long (max 300)")
+        add_memory(content)
+        reply = f"Saved to memory : {content}"
+        add_message(body.chat_id,"user",body.user_question)
+        add_message(body.chat_id,"assistant",reply)
+        if not messages_list:
+            update_chat_title(body.chat_id, body.user_question[:30])
+        return {"reply": reply}
+    if count_today_questions() >= DAILY_LIMIT:
+        raise HTTPException(status_code=429,detail="daily limit reached (20 questions)")
     memories = list_memories()
+    budget = 2000
+    kept = []
+    total = 0
 
+
+    for m in reversed(memories):
+        if total + len(m["content"]) > budget:
+            break
+        kept.append(m["content"])
+        total += len(m["content"])
+    kept.reverse()
+
+    messages = []
+
+    if kept:
+        facts = "; ".join(kept)
+        messages.append({
+            "role":"system",
+            "content":f"Facts the user asked you to remember: {facts}",
+        })
+
+    messages += messages_list
+    messages.append({"role":"user","content":body.user_question})
     url = "https://api.groq.com/openai/v1/chat/completions"
     headers = {
         "Authorization": f"Bearer {api_key}",
         "Content-Type": "application/json",
     }
-
-    messages = []
-    if memories:
-        facts = "; ".join(m["content"] for m in memories[-50:])
-        messages.append({
-            "role": "system",
-            "content": f"Facts the user asked you to remember: {facts}",
-        })
-    messages += messages_list
-    messages.append({"role": "user", "content": body.user_question})
-
     payload = {
         "model": "openai/gpt-oss-120b",
         "messages": messages,

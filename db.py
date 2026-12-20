@@ -106,3 +106,15 @@ def delete_memory(memory_id):
             (memory_id,),
         )
     return {"deleted": memory_id}
+
+
+def count_today_questions():
+    with get_db() as conn:
+        row = conn.execute(
+            """
+            SELECT count(*) AS n FROM messages
+            WHERE role = 'user'
+            AND created_at >= (date_trunc('day', now() AT TIME ZONE 'Asia/Kolkata') AT TIME ZONE 'Asia/Kolkata')
+            """
+        ).fetchone()
+    return row["n"]
