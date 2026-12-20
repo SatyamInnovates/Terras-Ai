@@ -95,6 +95,7 @@ def update_memory(memory_id,content):
             "UPDATE memories SET content = %s WHERE id = %s",
             (content,memory_id,),
         )
+    return {"updated": memory_id}
         
 
 

@@ -13,7 +13,7 @@ const memoryList = document.getElementById("memory-list");
 
 let currentChatId = null;
 let deleteId = null;
-const apiBase = "http://127.0.0.1:8000";
+const apiBase = "";
 
 
 function getGreeting(){
@@ -26,6 +26,14 @@ function getGreeting(){
     return `Hello ${part}! ${line}`
 }
 
+function showWelcome(){
+    const w = document.createElement("div");
+    w.className = "welcome";
+    w.textContent = getGreeting();
+    messages.appendChild(w);
+}
+
+
 
 
 
@@ -35,6 +43,7 @@ function apiFetch(path, options) {
 }
 
 function addMessage(text, role) {
+    document.querySelector(".welcome")?.remove();
     const message = document.createElement("div");
     message.className = `message ${role}`;
     message.textContent = text;
@@ -159,7 +168,7 @@ async function selectChat(id) {
     if (!res.ok) throw new Error(`Unable to load chat (${res.status})`);
     const data = await res.json();
     if (id !== currentChatId) return;
-    if (data.length === 0) addMessage(getGreeting(), "assistant");
+    if (data.length === 0) showWelcome();
     data.forEach((m) => addMessage(m.content, m.role));
 }
 
@@ -288,7 +297,7 @@ async function init() {
         } else if (chats.length) {
             await selectChat(chats[0].id);
         } else {
-            addMessage(getGreeting(),"assistant")
+            showWelcome()
         }
     } catch (error) {
         addMessage(`Error: ${error.message}`, "error");
