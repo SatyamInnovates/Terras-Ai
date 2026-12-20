@@ -1,4 +1,5 @@
 Terras-AI is a very simple AI Chatbot.
+<img width="1908" height="931" alt="image" src="https://github.com/user-attachments/assets/b7131801-b1bc-4fca-9f0c-bce440edbde2" />
 
 
 It has simple features like:- 
@@ -18,4 +19,11 @@ Note: You can ask max 40 questions to it after that your daily limit will reach
 Note: You can add permanenet memory by yourself by given feature!!
 
 
-How to run it locally
+
+
+# Terras-Ai: run locally
+
+It uses Supabse for database so for running it locally you would need to get the SUPABASE_DATABASE_URL.
+
+
+So i recommend using online only
