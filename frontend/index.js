@@ -15,6 +15,21 @@ let currentChatId = null;
 let deleteId = null;
 const apiBase = "http://127.0.0.1:8000";
 
+
+function getGreeting(){
+    const hour = new Date().getHours();
+    const lines = ["What's up?","Ready when you are.","What you wanna cook?"];
+    const line = lines[Math.floor(Math.random() * lines.length)];
+    let part = "Good Evening";
+    if (hour < 12) part = "Good Morning";
+    else if (hour < 17) part = "Good afternoon";
+    return `Hello ${part}! ${line}`
+}
+
+
+
+
+
 function apiFetch(path, options) {
     return fetch(`${apiBase}${path}`, options);
 }
@@ -144,6 +159,7 @@ async function selectChat(id) {
     if (!res.ok) throw new Error(`Unable to load chat (${res.status})`);
     const data = await res.json();
     if (id !== currentChatId) return;
+    if (data.length === 0) addMessage(getGreeting(), "assistant");
     data.forEach((m) => addMessage(m.content, m.role));
 }
 
@@ -271,6 +287,8 @@ async function init() {
             await selectChat(found.id);
         } else if (chats.length) {
             await selectChat(chats[0].id);
+        } else {
+            addMessage(getGreeting(),"assistant")
         }
     } catch (error) {
         addMessage(`Error: ${error.message}`, "error");
