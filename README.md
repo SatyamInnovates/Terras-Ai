@@ -27,45 +27,44 @@ I've made AI chatbots before, but this time I wanted to actually play with the A
 
 - You can ask max 40 questions a day, after that you'll see the limit message. Come back tomorrow.
 - Permanent memory is yours to manage, add or remove stuff whenever you want.
-- The memory and the daily limit are shared, there's no login. It's a small personal project, not a product.
+- The memory and the daily limit are shared, It's a simple project not a product
 
 ## Run it locally
 
-Honestly, **I'd say just use the online version.** Running it locally needs your own Supabase database and your own Groq key, which is a bit of setup. But if you want to try it, here's how.
+Honestly, I'd say just use the online version. Running it locally needs your own Supabase database and your own Groq key, which is a bit of setup. But if you wanna run then:
 
 ### What you need
 
 - Python 3.10 or newer
 - A free [Groq](https://console.groq.com) API key
-- A free [Supabase](https://supabase.com) project (this is your database)
+- A free [Supabase](https://supabase.com) project 
 
 ### Steps
 
-**1. Clone it**
+1. Clone it
 
 ```bash
 git clone https://github.com/SatyamInnovates/Terras-Ai.git
 cd Terras-Ai
 ```
 
-**2. Make a virtual environment**
+2. Make a virtual environment
 
 ```bash
 python -m venv venv
 source venv/bin/activate
 ```
 
-On Windows use `venv\Scripts\activate` instead.
 
-**3. Install the packages**
+3. Install the packages
 
 ```bash
 pip install fastapi uvicorn requests python-dotenv "psycopg[binary]" psycopg-pool
 ```
 
-**4. Make the tables in Supabase**
+ 4. Make the tables in Supabase
 
-Open your Supabase project, go to **SQL Editor**, paste this and hit run:
+Open your Supabase project, go to SQL Editor, paste this and hit run:
 
 ```sql
 CREATE TABLE chats (
@@ -89,7 +88,7 @@ CREATE TABLE memories (
 );
 ```
 
-**5. Get your database URL**
+5. Get your database URL
 
 In Supabase click **Connect**, pick the **Session pooler** and copy the URI. Replace `[YOUR-PASSWORD]` with your database password. The username looks like `postgres.<project-ref>`, that's normal.
 
@@ -102,13 +101,13 @@ DATABASE_URL=your_supabase_connection_string_here
 
 
 
-**7. Start the server**
+7. Start the server
 
 ```bash
 uvicorn main:app --reload
 ```
 
-**8. Open it**
+8. Run it
 
 Go to http://127.0.0.1:8000 and say hi.
 
@@ -121,4 +120,3 @@ Go to http://127.0.0.1:8000 and say hi.
 
 ---
 
-Made by Satyam (CodeArjun) 🏹. If you find a bug, open an issue, I'll look at it.
